@@ -133,7 +133,12 @@ static void es_fallback_insert(void); /* mvfg.inc: the early snapshot with the g
 static void f4_apply_before(uint64_t b);
 static void f4_apply_after(uint64_t a, uint64_t b, bool inputs_ok, bool cut);
 static uint64_t f4_skipped_frames(void);
+static bool f4_blocks_live(void);
+static uint64_t qs_skipped_frames(void);
+/* frames whose TAA was turned into NOPs: under FSR4 (SKIP) and under QSSR */
+static uint64_t taa_skipped_frames(void) { return f4_skipped_frames() + qs_skipped_frames(); }
 #include "skip_hist.inc" /* SKIP: the game's TAA history kept right where the game still reads it */
+#include "qssr.inc"      /* QSSR in place of the game's TAA */
 #endif
 static uint64_t mv_apply_hook(uint64_t a, uint64_t b, uint64_t c, uint64_t d, uint64_t e, uint64_t f)
 {
@@ -199,8 +204,14 @@ static uint64_t mv_apply_hook(uint64_t a, uint64_t b, uint64_t c, uint64_t d, ui
 #if G6_FSR4_F4
     f4_apply_before(b); /* where the render thread's command buffer stands before the upscaler records */
     sh_apply_before(b, c);
+    const uint64_t inputs = qs_apply_before(b, c);
+#else
+    const uint64_t inputs = c;
 #endif
-    const uint64_t r = ((mv_fn6_t)g_mv_orig)(a, b, c, d, e, f);
+    const uint64_t r = ((mv_fn6_t)g_mv_orig)(a, b, inputs, d, e, f);
+#if G6_FSR4_F4
+    qs_apply_after(a, b, c); /* QSSR into the same picture, right behind the TAA's words */
+#endif
 #if !G6_FSR4_F4
     if (b == MV_OBJ_FALLBACK)
         es_fallback_insert();

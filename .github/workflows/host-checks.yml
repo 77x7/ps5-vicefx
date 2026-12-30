@@ -120,6 +120,9 @@ jobs:
       - name: "SKIP's TAA history host test (pause, map, effects, Focus: the hooks on a fake game)"
         run: bash native/m3b3/tests/run_skip_hist_test.sh
 
+      - name: "QSSR host test (the setup, the frame, the exposure, every way back to the game's TAA: the hooks on a fake game)"
+        run: bash native/m3b3/tests/run_qssr_test.sh
+
       - name: cgp1 probe host test (a captured frame's pixel / compute programs, where their PGM_LO/HI come from, code heads, caps, broken streams)
         run: bash native/m3b3/tests/run_cgp_scan_test.sh
 

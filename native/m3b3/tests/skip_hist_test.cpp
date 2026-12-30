@@ -29,7 +29,7 @@ static uint8_t *g_mem;
 #define MV_OBJ_FALLBACK (GAME_BASE + 0xb32f990ull)
 static bool mv_plausible(uint64_t a) { return a > 0x10000u; }
 static uint64_t g_skips;
-static uint64_t f4_skipped_frames(void) { return g_skips; }
+static uint64_t taa_skipped_frames(void) { return g_skips; }
 #include "../skip_hist.inc"
 
 #define W8(a, v) (*(uint8_t *)(uintptr_t)(a) = (uint8_t)(v))

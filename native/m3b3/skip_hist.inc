@@ -15,7 +15,7 @@ static uint64_t g_sh_view_orig = 0;
 
 static void sh_copy_hook(uint64_t up)
 {
-    sh_paused(&g_sh, up, f4_skipped_frames());
+    sh_paused(&g_sh, up, taa_skipped_frames());
     g_sh.copy(up);
 }
 
@@ -23,7 +23,7 @@ __attribute__((noinline)) static uint64_t sh_view_hook(uint64_t up)
 {
     /* the return address lies right above the saved frame pointer */
     const uint64_t at = (uint64_t)(uintptr_t)__builtin_frame_address(0) + 8u;
-    const uint64_t v = sh_view(&g_sh, up, at, f4_skipped_frames());
+    const uint64_t v = sh_view(&g_sh, up, at, taa_skipped_frames());
     return v ? v : ((uint64_t(*)(uint64_t))(uintptr_t)g_sh_view_orig)(up);
 }
 
@@ -50,7 +50,7 @@ static void sh_install(uint64_t up)
 
 static void sh_apply_before(uint64_t up, uint64_t in)
 {
-    const uint64_t skips = f4_skipped_frames();
+    const uint64_t skips = taa_skipped_frames();
     if (skips && !g_sh_tried && up == MV_OBJ_FALLBACK)
         sh_install(up);
     if (mv_plausible(in))
@@ -58,4 +58,4 @@ static void sh_apply_before(uint64_t up, uint64_t in)
     else
         g_sh.last = skips;
 }
-static void sh_apply_after(uint64_t up) { sh_after(&g_sh, up, f4_skipped_frames()); }
+static void sh_apply_after(uint64_t up) { sh_after(&g_sh, up, taa_skipped_frames()); }

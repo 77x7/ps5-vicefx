@@ -174,6 +174,8 @@ if [ "${G6_FSR4_F4:-0}" = 1 ]; then
   cp "$M3/fsr4/rstat_pm4.h" /tmp/rstat_pm4.h  # ... the frame's chain walk (host-tested)
   cp "$M3/fsr4/rstat_gpu.h" /tmp/rstat_gpu.h  # ... GPU TIME from the timestamps, the status keys (host-tested)
   cp "$M3/fsr4/fsr4_f4_data.h" /tmp/fsr4_f4_data.h
+  cp "$M3/qssr.inc" /tmp/qssr.inc  # QSSR in place of the game's TAA (included by mvview.inc)
+  cp "$M3/qssr.h" /tmp/qssr.h  # ... its part without the console (tests/qssr_test.cpp)
   if [ "$G6_FSR4_LSFG" = 1 ]; then
     cp "$M3/fsr4/fsr4_f4t.inc" /tmp/fsr4_f4t.inc  # F4t: LSFG beside FSR4, after fsr4_f4s.inc
     cp "$M3/fsr4/f4t_pick.h" /tmp/f4t_pick.h  # ... its rules (host-tested)

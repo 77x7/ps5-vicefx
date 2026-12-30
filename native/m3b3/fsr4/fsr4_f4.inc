@@ -911,6 +911,11 @@ static struct
      * the copy (f4_pass.comp) */
     volatile uint64_t taa_inserted, taa_pass;
 } g_f4c;
+/* FSR4 or the film puts blocks behind the game's TAA: QSSR waits */
+static bool f4_blocks_live(void)
+{
+    return __atomic_load_n(&g_f4_live_var, __ATOMIC_ACQUIRE) >= 0 || __atomic_load_n(&g_f4_taa_live, __ATOMIC_ACQUIRE) >= 0;
+}
 static uint64_t f4_skipped_frames(void) { return __atomic_load_n(&g_f4c.skip_frames, __ATOMIC_ACQUIRE); }
 /* i6b: the window's log2 of the exposure / the geometric mean / the arithmetic mean, from the same read-back. The log
  * thread asks for a new window (req); the render thread starts it over when it sees the request. A figure caught
@@ -8140,7 +8145,7 @@ static void f4_tick(void)
      * Upscaler mode (the apply hook is in for the session, mvview.inc); FSR4's rules above decide first */
     float fxw[8];
     f4_fx_now(fxw);
-    const bool tw = wd_taa_want(f4_film_word() != 0u, f4_color_now() != 0, g_wd_rows.row,
+    const bool tw = !qs_picked() && wd_taa_want(f4_film_word() != 0u, f4_color_now() != 0, g_wd_rows.row,
                                 g_f4.base == 1 ? g_f4.dof_ok : f4_dof_wanted(), f4_lens_bend_word() != 0u, wx_geo(fxw),
                                 wx_vigs(fxw));
     const bool kill = __atomic_load_n(&g_f4_taa_off, __ATOMIC_ACQUIRE) != 0;
@@ -8452,7 +8457,9 @@ static void *f4_status_thread(void *)
                                "rout=%ux%u%s dyn=%s taafilm=%d\n",
                                (unsigned long long)++seq, gn != 0u ? 1u : 0u, eng, gn, c100,
                                c100 * (1u + gn), meas, hz, menu_hdr_now() ? 1u : 0u, menu_ups_state(),
-                               fsr4 ? (full ? "fsr4full" : "fsr4") : __atomic_load_n(&g_ul_on, __ATOMIC_ACQUIRE) ? "taa" : "off",
+                               fsr4 ? (full ? "fsr4full" : "fsr4")
+                               : qs_shown() ? "qssr"
+                               : __atomic_load_n(&g_ul_on, __ATOMIC_ACQUIRE) ? "taa" : "off",
                                have ? K.lw : 0u, have ? K.lh : 0u, have ? K.ow : 0u, have ? K.oh : 0u, rkeys, dyn,
                                taafilm);
         const int fd = open(F4_STATUS ".tmp", O_WRONLY | O_CREAT | O_TRUNC, 0777);
